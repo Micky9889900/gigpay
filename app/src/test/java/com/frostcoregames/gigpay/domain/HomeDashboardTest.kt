@@ -80,10 +80,20 @@ class HomeDashboardTest {
         assertTrue(AdFrequency.allowed(1000,0,75000))
         assertFalse(AdFrequency.allowed(2000,1000,75000))
         assertTrue(AdFrequency.allowed(76000,1000,75000))
-        assertTrue(AdConfig.USE_TEST_ADS)
-        listOf(AdConfig.bannerId,AdConfig.interstitialId,AdConfig.rewardedId,
-            AdConfig.rewardedInterstitialId,AdConfig.nativeId,AdConfig.appOpenId).forEach {
-            assertTrue(it.startsWith("ca-app-pub-3940256099942544/"))
+        val ids = listOf(AdConfig.bannerId,AdConfig.interstitialId,AdConfig.rewardedId,
+            AdConfig.rewardedInterstitialId,AdConfig.nativeId,AdConfig.appOpenId)
+        // Debug uses Google's test units; release must use the real GigPay units.
+        assertEquals(com.frostcoregames.gigpay.BuildConfig.DEBUG, AdConfig.USE_TEST_ADS)
+        if (com.frostcoregames.gigpay.BuildConfig.DEBUG) {
+            ids.forEach { assertTrue(it.startsWith("ca-app-pub-3940256099942544/")) }
+        } else {
+            assertEquals(listOf(
+                "ca-app-pub-4164264064124693/8851919935",
+                "ca-app-pub-4164264064124693/5842613214",
+                "ca-app-pub-4164264064124693/1718012861",
+                "ca-app-pub-4164264064124693/9979646260",
+                "ca-app-pub-4164264064124693/7708706145",
+                "ca-app-pub-4164264064124693/6204052783"), ids)
         }
     }
 }

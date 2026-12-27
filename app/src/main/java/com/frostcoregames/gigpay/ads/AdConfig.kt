@@ -4,17 +4,12 @@ package com.frostcoregames.gigpay.ads
  * Single centralized configuration point for all 6 AdMob ad formats:
  * Banner, Interstitial, Rewarded, Rewarded Interstitial, Native, and App Open.
  *
- * NOTE: Currently using Google's official TEST Ad Unit IDs in BOTH debug and release
- * because GigPay's AdMob app & ad units have not been created yet.
- *
- * TODO(Hamza): Once you create "GigPay: Driver Profit & Miles" in AdMob:
- * 1. Replace manifestPlaceholders["admobAppId"] in app/build.gradle.kts (release block).
- * 2. Paste the 6 real PROD_* unit IDs below.
- * 3. Change USE_TEST_ADS = com.frostcoregames.gigpay.BuildConfig.DEBUG.
+ * Release builds use GigPay's real AdMob unit IDs (pub-4164264064124693);
+ * debug builds use Google's official TEST Ad Unit IDs.
  */
 object AdConfig {
-    // Keep true until real GigPay AdMob IDs are provided.
-    const val USE_TEST_ADS: Boolean = true
+    // Test ads only in debug builds; release uses the real GigPay units.
+    val USE_TEST_ADS: Boolean = com.frostcoregames.gigpay.BuildConfig.DEBUG
 
     // Official Google AdMob TEST Ad Unit IDs (all 6 formats)
     private const val TEST_BANNER_ID = "ca-app-pub-3940256099942544/9214589741"
@@ -24,13 +19,13 @@ object AdConfig {
     private const val TEST_APP_OPEN_ID = "ca-app-pub-3940256099942544/9257395921"
     private const val TEST_NATIVE_ID = "ca-app-pub-3940256099942544/2247696110"
 
-    // TODO(Hamza): Paste your real GigPay AdMob unit IDs here (pub-4164264064124693/...)
-    private const val PROD_BANNER_ID = TEST_BANNER_ID
-    private const val PROD_INTERSTITIAL_ID = TEST_INTERSTITIAL_ID
-    private const val PROD_REWARDED_ID = TEST_REWARDED_ID
-    private const val PROD_REWARDED_INTERSTITIAL_ID = TEST_REWARDED_INTERSTITIAL_ID
-    private const val PROD_APP_OPEN_ID = TEST_APP_OPEN_ID
-    private const val PROD_NATIVE_ID = TEST_NATIVE_ID
+    // Real GigPay AdMob unit IDs
+    private const val PROD_BANNER_ID = "ca-app-pub-4164264064124693/8851919935"
+    private const val PROD_INTERSTITIAL_ID = "ca-app-pub-4164264064124693/5842613214"
+    private const val PROD_REWARDED_ID = "ca-app-pub-4164264064124693/1718012861"
+    private const val PROD_REWARDED_INTERSTITIAL_ID = "ca-app-pub-4164264064124693/9979646260"
+    private const val PROD_APP_OPEN_ID = "ca-app-pub-4164264064124693/6204052783"
+    private const val PROD_NATIVE_ID = "ca-app-pub-4164264064124693/7708706145"
 
     val bannerId: String get() = if (USE_TEST_ADS) TEST_BANNER_ID else PROD_BANNER_ID
     val interstitialId: String get() = if (USE_TEST_ADS) TEST_INTERSTITIAL_ID else PROD_INTERSTITIAL_ID

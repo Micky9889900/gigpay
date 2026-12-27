@@ -30,15 +30,14 @@ android {
         applicationId = "com.frostcoregames.gigpay"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("boolean", "FIREBASE_CONFIGURED", hasGoogleServices.toString())
 
-        // TODO(Hamza): Replace with real GigPay AdMob App ID once created in AdMob console.
-        // Currently using Google's official TEST App ID in both debug and release.
+        // Google's official TEST App ID by default (debug overrides/keeps it).
         manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
     }
 
@@ -60,8 +59,8 @@ android {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
         }
         release {
-            // TODO(Hamza): Replace with real GigPay AdMob App ID before Play Store production rollout.
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            // Real GigPay AdMob App ID.
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-4164264064124693~6421197715"
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

@@ -8,7 +8,7 @@ Offline-first Android profit cockpit for gig & delivery drivers worldwide (Uber,
 - **Multi-App Net €/hr Leaderboard** & **7×6 Best Hours Heatmap**
 - **Zero-GPS Odometer Mileage** (0% background GPS battery drain)
 - **Global Tax Reserve** (EU, UK, US, Brazil, Mexico, Canada, Australia, etc.)
-- **All 6 AdMob Formats + UMP GDPR Consent** (currently using Google TEST IDs centralized in `AdConfig.kt` and `app/build.gradle.kts`)
+- **All 6 AdMob Formats + UMP GDPR Consent** (real GigPay AdMob IDs in release builds, Google test IDs in debug; centralized in `AdConfig.kt` and `app/build.gradle.kts`)
 - **8 Languages** including full Arabic RTL
 
 ## Build & Test
