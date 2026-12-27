@@ -12,6 +12,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
+
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -58,15 +64,15 @@ class StoreScreenshotsTest {
             countryCode = "PT",
             currencyCode = "EUR",
             useMiles = false,
-            vehicleType = VehicleType.CAR,
+            vehicleType = VehicleType.SCOOTER_MOTO,
             fuelType = FuelType.PETROL,
-            consumptionPer100 = 6.8,
+            consumptionPer100 = 3.1,
             fuelPricePerUnit = 1.68,
-            wearPerKm = 0.10,
-            dailyFixedCost = 7.0,
+            wearPerKm = 0.05,
+            dailyFixedCost = 3.5,
             targetHourlyNet = 16.0,
             dailyProfitGoal = 100.0,
-            weeklyProfitGoal = 600.0,
+            weeklyProfitGoal = 1000.0,
             taxSetAsidePct = 20.0,
             selectedPlatforms = listOf(GigPlatform.UBER_EATS, GigPlatform.BOLT, GigPlatform.GLOVO, GigPlatform.UBER),
             lastOdometer = 84512.0,
@@ -130,9 +136,9 @@ class StoreScreenshotsTest {
         val st = sampleState()
         composeRule.setContent {
             GigPayTheme {
-                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { GigBottomNav(0) {} }) { pad ->
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(0) {} } }) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) {
-                        CockpitScreen(st, {}, {}, {}, {}, {}, {}, nowMs = fixedNow)
+                        CockpitScreen(st, {}, {}, {}, {}, {}, {}, nowMs = fixedNow, initialOffer = listOf("18.50", "12", "28"))
                     }
                 }
             }
@@ -145,7 +151,7 @@ class StoreScreenshotsTest {
         val st = sampleState()
         composeRule.setContent {
             GigPayTheme {
-                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { GigBottomNav(1) {} }) { pad ->
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(0) {} } }) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) {
                         OfferJudgeScreen(st.profile, "11.50", "3.00", "5.4", "24", GigPlatform.GLOVO, {}, {})
                     }
@@ -160,7 +166,7 @@ class StoreScreenshotsTest {
         val st = sampleState()
         composeRule.setContent {
             GigPayTheme {
-                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { GigBottomNav(1) {} }) { pad ->
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(0) {} } }) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) {
                         OfferJudgeScreen(st.profile, "4.20", "0.00", "11.5", "34", GigPlatform.UBER_EATS, {}, {})
                     }
@@ -175,9 +181,9 @@ class StoreScreenshotsTest {
         val st = sampleState()
         composeRule.setContent {
             GigPayTheme {
-                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { GigBottomNav(3) {} }) { pad ->
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(2) {} } }) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) {
-                        InsightsScreen(st)
+                        InsightsScreen(st, heatmapOnly = true)
                     }
                 }
             }
@@ -190,7 +196,7 @@ class StoreScreenshotsTest {
         val st = sampleState()
         composeRule.setContent {
             GigPayTheme {
-                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { GigBottomNav(2) {} }) { pad ->
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(3) {} } }) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) {
                         ShiftsExpensesScreen(st, {}, {}, {}, {}, {}, {})
                     }
@@ -205,7 +211,7 @@ class StoreScreenshotsTest {
         val st = sampleState()
         composeRule.setContent {
             GigPayTheme {
-                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { GigBottomNav(4) {} }) { pad ->
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(3) {} } }) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) {
                         SettingsScreen(st.profile, {}, {}, {})
                     }
@@ -243,9 +249,9 @@ class StoreScreenshotsTest {
         composeRule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 GigPayTheme {
-                    Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { GigBottomNav(0) {} }) { pad ->
+                    Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(0) {} } }) { pad ->
                         Box(Modifier.fillMaxSize().padding(pad)) {
-                            CockpitScreen(st, {}, {}, {}, {}, {}, {}, nowMs = fixedNow)
+                            CockpitScreen(st, {}, {}, {}, {}, {}, {}, nowMs = fixedNow, initialOffer = listOf("18.50", "12", "28"))
                         }
                     }
                 }
@@ -253,4 +259,70 @@ class StoreScreenshotsTest {
         }
         capture("08-arabic-rtl-cockpit.png")
     }
+
+    @Test
+    fun shot09_stats() {
+        val st = sampleState()
+        composeRule.setContent {
+            GigPayTheme {
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = {
+                    Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(1) {} }
+                }) { pad ->
+                    Box(Modifier.fillMaxSize().padding(pad)) { InsightsScreen(st) }
+                }
+            }
+        }
+        capture("09-stats.png")
+    }
+
+    @Test
+    fun homeOfferCheckerCalculatesAndRejectsInvalidInput() {
+        val st = sampleState()
+        var checks = 0
+        val opened = mutableListOf<HomeTool>()
+        var voice = 0
+        composeRule.setContent {
+            GigPayTheme {
+                CockpitScreen(st, {}, {}, {}, {}, {}, { voice++ }, nowMs = fixedNow,
+                    onTool = { opened.add(it) }, onOfferJudged = { checks++ })
+            }
+        }
+        composeRule.onNodeWithTag("check_profit").performScrollTo().performClick()
+        composeRule.onNodeWithTag("offer_verdict").assertDoesNotExist()
+        org.junit.Assert.assertEquals(0, checks)
+        composeRule.onNodeWithTag("offer_payout").performTextReplacement("18.50")
+        composeRule.onNodeWithTag("offer_distance").performTextReplacement("12")
+        composeRule.onNodeWithTag("offer_time").performTextReplacement("28")
+        composeRule.onNodeWithTag("check_profit").performScrollTo().performClick()
+        composeRule.onNodeWithTag("offer_verdict").assertExists()
+        org.junit.Assert.assertEquals(1, checks)
+        listOf(HomeTool.MILEAGE, HomeTool.TAX, HomeTool.GOALS, HomeTool.REPORTS, HomeTool.WIDGET, HomeTool.SCOOTER, HomeTool.BIKE).forEach { tool ->
+            composeRule.onNodeWithTag("home_list").performScrollToNode(androidx.compose.ui.test.hasTestTag("tool_" + tool.name))
+            composeRule.onNodeWithTag("tool_" + tool.name).performClick()
+        }
+        org.junit.Assert.assertEquals(7, opened.size)
+        composeRule.onNodeWithTag("tool_VOICE").performClick()
+        org.junit.Assert.assertEquals(1, voice)
+    }
+
+    @Test
+    @Config(application = Application::class, sdk = [34], qualifiers = "en-rGB-w360dp-h780dp-xhdpi")
+    fun narrowPhoneHomeRenders() {
+        val st = sampleState()
+        composeRule.setContent {
+            GigPayTheme {
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = {
+                    Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(0) {} }
+                }) { pad ->
+                    Box(Modifier.fillMaxSize().padding(pad)) {
+                        CockpitScreen(st, {}, {}, {}, {}, {}, {}, nowMs = fixedNow, initialOffer = listOf("18.50", "12", "28"))
+                    }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        val roots = composeRule.onAllNodes(isRoot())
+        roots[roots.fetchSemanticsNodes().size - 1].captureRoboImage("/tmp/gigpay-narrow.png", opts)
+    }
+
 }

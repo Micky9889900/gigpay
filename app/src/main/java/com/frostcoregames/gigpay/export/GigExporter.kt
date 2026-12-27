@@ -51,7 +51,7 @@ object GigExporter {
         val titlePaint = Paint().apply { color = Color.parseColor("#0B1320"); textSize = 20f; isFakeBoldText = true }
         val subPaint = Paint().apply { color = Color.parseColor("#475569"); textSize = 11f }
         val bodyPaint = Paint().apply { color = Color.parseColor("#0F172A"); textSize = 11f }
-        val accentPaint = Paint().apply { color = Color.parseColor("#0097A7"); textSize = 13f; isFakeBoldText = true }
+        val accentPaint = Paint().apply { color = Color.parseColor("#2E8B00"); textSize = 13f; isFakeBoldText = true }
 
         val summary = ProfitEngine.computePeriodSummary(state.shifts, state.expenses, state.profile, TimeRange.MONTH_30D)
         val cur = state.profile.currencyCode

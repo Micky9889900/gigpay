@@ -188,7 +188,7 @@ fun ConfettiBurstOverlay(visible: Boolean, onFinished: () -> Unit) {
         anim.animateTo(1f, animationSpec = tween(1400, easing = LinearOutSlowInEasing))
         onFinished()
     }
-    val palette = listOf(colors.cyan, colors.mint, colors.amber, Color(0xFFFF6EC7), Color.White)
+    val palette = listOf(colors.cyan, colors.mint, colors.amber, Color(0xFFFFE14D), Color.White)
     Canvas(modifier = Modifier.fillMaxSize()) {
         val t = anim.value
         val cx = size.width / 2f
@@ -216,11 +216,10 @@ fun GigBottomNav(
 ) {
     val colors = LocalGigColors.current
     val tabs = listOf(
-        GigNavTab(R.string.nav_cockpit, Icons.Rounded.Speed),
-        GigNavTab(R.string.nav_offer, Icons.Rounded.Calculate),
-        GigNavTab(R.string.nav_shifts, Icons.Rounded.ReceiptLong),
-        GigNavTab(R.string.nav_insights, Icons.Rounded.Insights),
-        GigNavTab(R.string.nav_settings, Icons.Rounded.Tune)
+        GigNavTab(R.string.h_home, Icons.Rounded.Home),
+        GigNavTab(R.string.h_stats, Icons.Rounded.BarChart),
+        GigNavTab(R.string.h_heatmap, Icons.Rounded.LocationOn),
+        GigNavTab(R.string.h_more, Icons.Rounded.MoreHoriz)
     )
     Row(
         modifier = Modifier
@@ -233,20 +232,21 @@ fun GigBottomNav(
     ) {
         tabs.forEachIndexed { idx, tab ->
             val active = idx == selectedIndex
-            val tint = if (active) colors.cyan else colors.textSecondary
+            val tint = if (active) colors.cyan else colors.textPrimary
             Column(
                 modifier = Modifier
+                    .weight(1f)
                     .clip(RoundedCornerShape(12.dp))
                     .clickable { onSelect(idx) }
                     .padding(horizontal = 10.dp, vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(tab.icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                Icon(tab.icon, contentDescription = null, tint = tint, modifier = Modifier.size(27.dp))
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = stringResource(tab.labelRes),
                     color = tint,
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1
                 )

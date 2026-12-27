@@ -218,7 +218,7 @@ fun SetupWizardScreen(
                         Text(stringResource(R.string.setup_vehicle_title), color = colors.textPrimary, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            VehicleType.entries.forEach { v ->
+                            listOf(VehicleType.EBIKE_BIKE, VehicleType.SCOOTER_MOTO, VehicleType.CAR, VehicleType.VAN).forEach { v ->
                                 val active = v == vehicle
                                 Column(
                                     modifier = Modifier
@@ -230,7 +230,9 @@ fun SetupWizardScreen(
                                             vehicle = v
                                             consumption = v.defaultConsumptionPer100.toString()
                                             wearPerKm = v.defaultWearPerKm.toString()
-                                            if (v == VehicleType.EBIKE_BIKE) fuel = FuelType.ELECTRIC
+                                            fuel = if (v == VehicleType.EBIKE_BIKE) FuelType.HUMAN else FuelType.PETROL
+                                            fuelPrice = fuel.defaultPricePerUnit.toString()
+                                            if (v == VehicleType.EBIKE_BIKE) consumption = "0.0"
                                         }
                                         .padding(vertical = 10.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
@@ -245,10 +247,10 @@ fun SetupWizardScreen(
                                     Spacer(Modifier.height(4.dp))
                                     Text(
                                         text = when (v) {
-                                            VehicleType.CAR -> "Car"
-                                            VehicleType.SCOOTER_MOTO -> "Moto"
-                                            VehicleType.EBIKE_BIKE -> "Bike"
-                                            VehicleType.VAN -> "Van"
+                                            VehicleType.CAR -> stringResource(R.string.h_car)
+                                            VehicleType.SCOOTER_MOTO -> stringResource(R.string.h_scooter)
+                                            VehicleType.EBIKE_BIKE -> stringResource(R.string.h_bike)
+                                            VehicleType.VAN -> stringResource(R.string.h_van)
                                         },
                                         color = colors.textPrimary,
                                         fontSize = 11.sp,

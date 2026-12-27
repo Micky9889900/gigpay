@@ -6,68 +6,9 @@ RES = "/workspace/gigpay/app/src/main/res"
 STORE = "/workspace/gigpay/docs/store"
 os.makedirs(STORE, exist_ok=True)
 
-def make_icon(size=1024, foreground_only=False):
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0) if foreground_only else (8, 12, 18, 255))
-    d = ImageDraw.Draw(img)
-    cx, cy = size // 2, size // 2
-
-    if not foreground_only:
-        # Subtle dark radial glow
-        for r in range(size // 2, 0, -4):
-            t = 1.0 - (r / (size / 2))
-            col = (int(8 + 10 * t), int(12 + 24 * t), int(18 + 38 * t), 255)
-            d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=col)
-
-    # Outer cyan speedometer arc (270 deg)
-    ring_r = int(size * (0.31 if foreground_only else 0.38))
-    stroke = max(6, int(size * 0.055))
-    bbox = (cx - ring_r, cy - ring_r, cx + ring_r, cy + ring_r)
-    d.arc(bbox, start=135, end=405, fill=(35, 50, 72, 255), width=stroke)
-    d.arc(bbox, start=135, end=355, fill=(0, 229, 255, 255), width=stroke)
-    d.arc(bbox, start=310, end=395, fill=(0, 230, 118, 255), width=stroke)
-
-    # Center glowing lightning/profit bolt
-    s = ring_r * 0.62
-    bolt = [
-        (cx + s * 0.12, cy - s * 0.92),
-        (cx - s * 0.52, cy + s * 0.08),
-        (cx + s * 0.02, cy + s * 0.08),
-        (cx - s * 0.18, cy + s * 0.92),
-        (cx + s * 0.55, cy - s * 0.14),
-        (cx + s * 0.02, cy - s * 0.14),
-    ]
-    d.polygon(bolt, fill=(0, 230, 118, 255))
-    # Subtle highlight accent dot at top-right of arc
-    ang = math.radians(395)
-    dx = cx + int(math.cos(ang) * ring_r)
-    dy = cy + int(math.sin(ang) * ring_r)
-    dot_r = stroke // 2
-    d.ellipse((dx - dot_r, dy - dot_r, dx + dot_r, dy + dot_r), fill=(255, 179, 0, 255))
-    return img
-
-def make_bg(size=1024):
-    return Image.new("RGBA", (size, size), (8, 12, 18, 255))
-
-icon_1024 = make_icon(1024, foreground_only=False)
-fg_1024 = make_icon(1024, foreground_only=True)
-bg_1024 = make_bg(1024)
-
-icon_1024.resize((512, 512), Image.LANCZOS).save(os.path.join(STORE, "icon-512.png"))
-
-densities = {
-    "mdpi": (48, 108),
-    "hdpi": (72, 162),
-    "xhdpi": (96, 216),
-    "xxhdpi": (144, 324),
-    "xxxhdpi": (192, 432),
-}
-for name, (legacy_px, adaptive_px) in densities.items():
-    folder = os.path.join(RES, f"mipmap-{name}")
-    os.makedirs(folder, exist_ok=True)
-    icon_1024.resize((legacy_px, legacy_px), Image.LANCZOS).save(os.path.join(folder, "ic_launcher.png"))
-    icon_1024.resize((legacy_px, legacy_px), Image.LANCZOS).save(os.path.join(folder, "ic_launcher_round.png"))
-    fg_1024.resize((adaptive_px, adaptive_px), Image.LANCZOS).save(os.path.join(folder, "ic_launcher_foreground.png"))
-    bg_1024.resize((adaptive_px, adaptive_px), Image.LANCZOS).save(os.path.join(folder, "ic_launcher_background.png"))
+import runpy
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "generate_launcher_icons.py"), run_name="__main__")
+icon_1024 = Image.open(os.path.join(STORE, "icon-source-user-1024.png")).convert("RGBA").resize((1024, 1024), Image.Resampling.LANCZOS)
 
 # Feature graphic 1024x500
 fg_img = Image.new("RGBA", (1024, 500), (8, 12, 18, 255))

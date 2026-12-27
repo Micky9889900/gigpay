@@ -72,12 +72,11 @@ class MainActivity : AppCompatActivity() {
 
         setContent {
             var state by remember { mutableStateOf(initial) }
-            var selectedTab by remember { mutableIntStateOf(0) }
-            var showAddShiftDialog by remember { mutableStateOf(false) }
-            var showAddExpenseDialog by remember { mutableStateOf(false) }
-            var showShareDialog by remember { mutableStateOf(false) }
-            var showConfetti by remember { mutableStateOf(false) }
-            var prefillShift by remember { mutableStateOf<GigShift?>(null) }
+            var selectedTab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+            var returnTab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+            val insightPrefs = remember { getSharedPreferences("gigpay_rewards", android.content.Context.MODE_PRIVATE) }
+            var insightsUntil by remember { mutableLongStateOf(insightPrefs.getLong("insights_until", 0L)) }
+            var showBonusIntro by remember { mutableStateOf(false) }
 
             fun persist(next: GigAppState) {
                 state = next
@@ -85,6 +84,77 @@ class MainActivity : AppCompatActivity() {
                 GigWidgetProvider.updateAll(applicationContext)
                 GigNotificationScheduler.scheduleAll(applicationContext, next.profile)
             }
+
+            fun navigate(tab: Int) {
+                if (selectedTab == tab) return
+                val leavingReports = selectedTab == 9
+                selectedTab = tab
+                if (leavingReports) AdManager.showInterstitialIfReady(this@MainActivity)
+            }
+            fun goBack() {
+                navigate(if (selectedTab in listOf(1, 2, 4, 7, 8, 9, 10, 11, 12)) returnTab else 0)
+            }
+            fun unlockInsights() {
+                insightsUntil = System.currentTimeMillis() + AdConfig.PDF_REWARD_UNLOCK_MS
+                insightPrefs.edit().putLong("insights_until", insightsUntil).apply()
+            }
+            fun adUnavailable() {
+                Toast.makeText(this@MainActivity, getString(R.string.h_ad_unavailable), Toast.LENGTH_SHORT).show()
+            }
+            fun openTool(tool: HomeTool) {
+                returnTab = when (selectedTab) {
+                    0, 3, 5, 6 -> selectedTab
+                    else -> 0
+                }
+                val target = when (tool) {
+                    HomeTool.MILEAGE -> 2
+                    HomeTool.TAX -> 7
+                    HomeTool.GOALS -> 8
+                    HomeTool.REPORTS -> 9
+                    HomeTool.WIDGET -> 10
+                    HomeTool.SCOOTER -> 11
+                    HomeTool.BIKE -> 12
+                    HomeTool.SETTINGS -> 4
+                    HomeTool.STATS -> 3
+                    HomeTool.HEATMAP -> 5
+                    HomeTool.OFFER -> 1
+                    HomeTool.VOICE -> selectedTab
+                }
+                navigate(target)
+            }
+            fun exportCsv() {
+                val f = GigExporter.exportCsv(this@MainActivity, state)
+                AdManager.suppressAppOpenOnce()
+                GigExporter.shareFile(this@MainActivity, f, "text/csv")
+            }
+            fun exportPdf() {
+                fun share() {
+                    val f = GigExporter.exportPdf(this@MainActivity, state)
+                    AdManager.suppressAppOpenOnce()
+                    GigExporter.shareFile(this@MainActivity, f, "application/pdf")
+                }
+                if (System.currentTimeMillis() < state.pdfUnlockUntilMs) {
+                    share()
+                } else {
+                    AdManager.showRewarded(
+                        this@MainActivity,
+                        onRewarded = {
+                            persist(state.copy(pdfUnlockUntilMs = System.currentTimeMillis() + AdConfig.PDF_REWARD_UNLOCK_MS))
+                            share()
+                        },
+                        onUnavailable = { share() }
+                    )
+                }
+            }
+            fun changeLanguage(tag: String) {
+                persist(state.copy(profile = state.profile.copy(languageTag = tag)))
+                AppLanguages.apply(tag)
+            }
+            var showAddShiftDialog by remember { mutableStateOf(false) }
+            var showAddExpenseDialog by remember { mutableStateOf(false) }
+            var showShareDialog by remember { mutableStateOf(false) }
+            var showConfetti by remember { mutableStateOf(false) }
+            var prefillShift by remember { mutableStateOf<GigShift?>(null) }
 
             fun addShiftAndCelebrate(shift: GigShift) {
                 val prevGoal = ProfitEngine.computeGoalProgress(state.shifts, state.expenses, state.profile)
@@ -105,11 +175,57 @@ class MainActivity : AppCompatActivity() {
                 AdManager.showInterstitialIfReady(this)
             }
 
+            var voiceRequest by remember { mutableIntStateOf(0) }
+            fun startVoice() {
+                                            voiceCallback = { spoken ->
+                                                val parsed = GigVoiceParser.parse(spoken)
+                                                val now = System.currentTimeMillis()
+                                                val hrs = parsed.durationHours ?: 2.0
+                                                prefillShift = GigShift(
+                                                    platform = parsed.platform ?: (state.profile.selectedPlatforms.firstOrNull() ?: GigPlatform.UBER),
+                                                    startEpochMillis = now - (hrs * 3_600_000L).toLong(),
+                                                    endEpochMillis = now,
+                                                    baseFare = parsed.baseFare ?: 0.0,
+                                                    tips = parsed.tips ?: 0.0,
+                                                    distanceKm = parsed.distanceKm ?: 0.0,
+                                                    notes = "Voice: $spoken"
+                                                )
+                                                showAddShiftDialog = true
+                                            }
+                                            runCatching {
+                                                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                                                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                                                    putExtra(RecognizerIntent.EXTRA_PROMPT, "e.g. Uber 65 euros 12 tips 40 km 3 hours")
+                                                }
+                                                AdManager.suppressAppOpenOnce()
+                                                voiceLauncher.launch(intent)
+                                            }.onFailure {
+                                                Toast.makeText(this@MainActivity, getString(R.string.h_voice_unavailable), Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+            LaunchedEffect(voiceRequest) {
+                if (voiceRequest > 0) startVoice()
+            }
+
+            val selectedLanguage = state.profile.languageTag
+            val direction = if (selectedLanguage.isBlank()) androidx.compose.ui.platform.LocalLayoutDirection.current
+                else if (selectedLanguage.startsWith("ar")) androidx.compose.ui.unit.LayoutDirection.Rtl
+                else androidx.compose.ui.unit.LayoutDirection.Ltr
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides direction) {
             GigPayTheme(preference = state.profile.themePreference) {
                 val colors = LocalGigColors.current
                 if (!state.profile.setupDone) {
+                  Column(Modifier.fillMaxSize().background(colors.background)) {
+                    Box(Modifier.weight(1f)) {
                     SetupWizardScreen(
-                        initialProfile = state.profile,
+                        initialProfile = remember {
+                            val old = state.profile
+                            if (!old.setupDone && old.vehicleType == VehicleType.CAR &&
+                                old.fuelType == FuelType.PETROL && old.consumptionPer100 == 7.2 &&
+                                old.wearPerKm == 0.12 && old.dailyFixedCost == 8.0)
+                                HomeDashboard.vehiclePreset(old, VehicleType.EBIKE_BIKE)
+                            else old
+                        },
                         onLanguageSelected = { tag ->
                             AppLanguages.apply(tag)
                             persist(state.copy(profile = state.profile.copy(languageTag = tag)))
@@ -118,12 +234,27 @@ class MainActivity : AppCompatActivity() {
                             persist(state.copy(profile = doneProfile))
                         }
                     )
+                    }
+                    com.frostcoregames.gigpay.ads.GigBannerAd(Modifier.navigationBarsPadding())
+                  }
                 } else {
+                    androidx.activity.compose.BackHandler(enabled = selectedTab != 0) { goBack() }
                     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
                         Scaffold(
                             containerColor = colors.background,
                             bottomBar = {
-                                GigBottomNav(selectedIndex = selectedTab, onSelect = { selectedTab = it })
+                                Column(Modifier.fillMaxWidth().background(colors.surface)) {
+                                    com.frostcoregames.gigpay.ads.GigBannerAd()
+                                    val navIndex = when (selectedTab) {
+                                        0 -> 0
+                                        3 -> 1
+                                        5 -> 2
+                                        else -> 3
+                                    }
+                                    GigBottomNav(selectedIndex = navIndex, onSelect = { idx ->
+                                        navigate(when (idx) { 0 -> 0; 1 -> 3; 2 -> 5; else -> 6 })
+                                    })
+                                }
                             }
                         ) { pad ->
                             Box(modifier = Modifier.fillMaxSize().padding(pad)) {
@@ -159,36 +290,17 @@ class MainActivity : AppCompatActivity() {
                                             showAddShiftDialog = true
                                         },
                                         onOpenLogExpense = { showAddExpenseDialog = true },
-                                        onOpenOfferJudge = { selectedTab = 1 },
+                                        onOpenOfferJudge = { openTool(HomeTool.OFFER) },
                                         onOpenShareCard = { showShareDialog = true },
-                                        onVoiceQuickLog = {
-                                            voiceCallback = { spoken ->
-                                                val parsed = GigVoiceParser.parse(spoken)
-                                                val now = System.currentTimeMillis()
-                                                val hrs = parsed.durationHours ?: 2.0
-                                                prefillShift = GigShift(
-                                                    platform = parsed.platform ?: (state.profile.selectedPlatforms.firstOrNull() ?: GigPlatform.UBER),
-                                                    startEpochMillis = now - (hrs * 3_600_000L).toLong(),
-                                                    endEpochMillis = now,
-                                                    baseFare = parsed.baseFare ?: 0.0,
-                                                    tips = parsed.tips ?: 0.0,
-                                                    distanceKm = parsed.distanceKm ?: 0.0,
-                                                    notes = "Voice: $spoken"
-                                                )
-                                                showAddShiftDialog = true
-                                            }
-                                            runCatching {
-                                                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                                                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                                                    putExtra(RecognizerIntent.EXTRA_PROMPT, "e.g. Uber 65 euros 12 tips 40 km 3 hours")
-                                                }
-                                                voiceLauncher.launch(intent)
-                                            }.onFailure {
-                                                Toast.makeText(this@MainActivity, "Voice recognition unavailable", Toast.LENGTH_SHORT).show()
-                                            }
+                                        onVoiceQuickLog = { startVoice() },
+                                        onTool = { tool -> openTool(tool) },
+                                        onLanguageChange = { tag -> changeLanguage(tag) },
+                                        onOfferJudged = {
+                                            persist(state.copy(profile = state.profile.copy(offersJudgedCount = state.profile.offersJudgedCount + 1)))
                                         }
                                     )
-                                    1 -> OfferJudgeScreen(
+                                    1 -> DetailPage(androidx.compose.ui.res.stringResource(R.string.h_worth_it), { goBack() }) {
+                                    OfferJudgeScreen(
                                         profile = state.profile,
                                         onOfferJudged = {
                                             persist(state.copy(profile = state.profile.copy(offersJudgedCount = state.profile.offersJudgedCount + 1)))
@@ -198,64 +310,116 @@ class MainActivity : AppCompatActivity() {
                                             Toast.makeText(this@MainActivity, "Order logged to shifts!", Toast.LENGTH_SHORT).show()
                                         }
                                     )
-                                    2 -> ShiftsExpensesScreen(
+                                    }
+                                    2 -> DetailPage(androidx.compose.ui.res.stringResource(R.string.h_mileage), { goBack() }) {
+                                        ShiftsExpensesScreen(
+                                            state = state,
+                                            onAddShift = {
+                                                prefillShift = null
+                                                showAddShiftDialog = true
+                                            },
+                                            onAddExpense = { showAddExpenseDialog = true },
+                                            onDeleteShift = { id ->
+                                                persist(state.copy(shifts = state.shifts.filterNot { it.id == id }))
+                                            },
+                                            onDeleteExpense = { id ->
+                                                persist(state.copy(expenses = state.expenses.filterNot { it.id == id }))
+                                            },
+                                            onExportCsv = { exportCsv() },
+                                            onExportPdf = { exportPdf() }
+                                        )
+                                    }
+                                    3, 5 -> InsightsScreen(
                                         state = state,
-                                        onAddShift = {
-                                            prefillShift = null
-                                            showAddShiftDialog = true
+                                        heatmapOnly = selectedTab == 5,
+                                        insightsUnlocked = System.currentTimeMillis() < insightsUntil,
+                                        onUnlockInsights = {
+                                            AdManager.showRewarded(
+                                                this@MainActivity,
+                                                onRewarded = { unlockInsights() },
+                                                onUnavailable = { adUnavailable() }
+                                            )
                                         },
-                                        onAddExpense = { showAddExpenseDialog = true },
-                                        onDeleteShift = { id ->
-                                            persist(state.copy(shifts = state.shifts.filterNot { it.id == id }))
-                                        },
-                                        onDeleteExpense = { id ->
-                                            persist(state.copy(expenses = state.expenses.filterNot { it.id == id }))
-                                        },
-                                        onExportCsv = {
-                                            val f = GigExporter.exportCsv(this@MainActivity, state)
-                                            GigExporter.shareFile(this@MainActivity, f, "text/csv")
-                                        },
-                                        onExportPdf = {
-                                            val now = System.currentTimeMillis()
-                                            if (now < state.pdfUnlockUntilMs) {
-                                                val f = GigExporter.exportPdf(this@MainActivity, state)
-                                                GigExporter.shareFile(this@MainActivity, f, "application/pdf")
-                                            } else {
-                                                AdManager.showRewarded(
-                                                    this@MainActivity,
-                                                    onRewarded = {
-                                                        persist(state.copy(pdfUnlockUntilMs = System.currentTimeMillis() + AdConfig.PDF_REWARD_UNLOCK_MS))
-                                                        val f = GigExporter.exportPdf(this@MainActivity, state)
-                                                        GigExporter.shareFile(this@MainActivity, f, "application/pdf")
-                                                    },
-                                                    onUnavailable = {
-                                                        // Fallback: export immediately if rewarded ad not ready offline
-                                                        val f = GigExporter.exportPdf(this@MainActivity, state)
-                                                        GigExporter.shareFile(this@MainActivity, f, "application/pdf")
-                                                    }
-                                                )
+                                        onBonusInsights = { showBonusIntro = true }
+                                    )
+                                    4 -> DetailPage(androidx.compose.ui.res.stringResource(R.string.h_settings), { goBack() }) {
+                                        SettingsScreen(
+                                            profile = state.profile,
+                                            onUpdateProfile = { p ->
+                                                persist(state.copy(profile = p))
+                                                Toast.makeText(this@MainActivity, getString(R.string.h_saved), Toast.LENGTH_SHORT).show()
+                                            },
+                                            onLanguageChange = { tag -> changeLanguage(tag) },
+                                            onOpenPrivacyOptions = {
+                                                ConsentManager.showPrivacyOptionsForm(this@MainActivity)
                                             }
+                                        )
+                                    }
+                                    6 -> MoreScreen(onTool = { tool ->
+                                        if (tool == HomeTool.VOICE) {
+                                            // Voice logging is also available from the home tool grid.
+                                            navigate(0)
+                                            voiceRequest++
+                                        } else openTool(tool)
+                                    })
+                                    else -> {
+                                        val tool = when (selectedTab) {
+                                            7 -> HomeTool.TAX
+                                            8 -> HomeTool.GOALS
+                                            9 -> HomeTool.REPORTS
+                                            10 -> HomeTool.WIDGET
+                                            11 -> HomeTool.SCOOTER
+                                            else -> HomeTool.BIKE
                                         }
-                                    )
-                                    3 -> InsightsScreen(state = state)
-                                    else -> SettingsScreen(
-                                        profile = state.profile,
-                                        onUpdateProfile = { p ->
-                                            persist(state.copy(profile = p))
-                                            Toast.makeText(this@MainActivity, "Profile saved", Toast.LENGTH_SHORT).show()
-                                        },
-                                        onLanguageChange = { tag ->
-                                            AppLanguages.apply(tag)
-                                            persist(state.copy(profile = state.profile.copy(languageTag = tag)))
-                                        },
-                                        onOpenPrivacyOptions = {
-                                            ConsentManager.showPrivacyOptionsForm(this@MainActivity)
+                                        val title = when (tool) {
+                                            HomeTool.TAX -> R.string.h_tax
+                                            HomeTool.GOALS -> R.string.h_goals
+                                            HomeTool.REPORTS -> R.string.h_reports
+                                            HomeTool.WIDGET -> R.string.h_widget
+                                            HomeTool.SCOOTER -> R.string.h_scooter_profile
+                                            else -> R.string.h_bike_profile
                                         }
-                                    )
+                                        DetailPage(androidx.compose.ui.res.stringResource(title), { goBack() }) {
+                                            ToolDetailScreen(
+                                                tool = tool,
+                                                state = state,
+                                                onUpdateProfile = { p ->
+                                                    persist(state.copy(profile = p))
+                                                    Toast.makeText(this@MainActivity, getString(R.string.h_saved), Toast.LENGTH_SHORT).show()
+                                                },
+                                                onExportCsv = { exportCsv() },
+                                                onExportPdf = { exportPdf() },
+                                                onShare = { showShareDialog = true }
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
 
+                        if (showBonusIntro) {
+                            AlertDialog(
+                                onDismissRequest = { showBonusIntro = false },
+                                containerColor = colors.surface,
+                                title = { Text(androidx.compose.ui.res.stringResource(R.string.h_bonus), color = colors.textPrimary) },
+                                text = { Text(androidx.compose.ui.res.stringResource(R.string.h_bonus_intro), color = colors.textSecondary) },
+                                confirmButton = {
+                                    TextButton(onClick = {
+                                        showBonusIntro = false
+                                        AdManager.showRewardedInterstitialIfReady(
+                                            this@MainActivity,
+                                            onUnavailable = { adUnavailable() },
+                                            onRewarded = { unlockInsights() }
+                                        )
+                                    }) { Text(androidx.compose.ui.res.stringResource(R.string.h_watch)) }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { showBonusIntro = false }) {
+                                        Text(androidx.compose.ui.res.stringResource(R.string.h_skip))
+                                    }
+                                }
+                            )
+                        }
                         ConfettiBurstOverlay(visible = showConfetti, onFinished = { showConfetti = false })
                     }
 
@@ -296,6 +460,7 @@ class MainActivity : AppCompatActivity() {
                                         Button(
                                             onClick = {
                                                 val file = WeeklyShareCard.saveCardPng(this@MainActivity, state)
+                                                AdManager.suppressAppOpenOnce()
                                                 GigExporter.shareFile(this@MainActivity, file, "image/png")
                                             },
                                             modifier = Modifier.weight(1f)
@@ -309,12 +474,33 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+            }
         }
+    }
+
+    private var wasStopped = false
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) wasStopped = true
     }
 
     override fun onResume() {
         super.onResume()
-        AdManager.showAppOpenIfReady(this)
+        if (wasStopped) {
+            wasStopped = false
+            if (::repo.isInitialized && repo.load().profile.setupDone) {
+                AdManager.showAppOpenIfReady(this)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailPage(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        DetailHeader(title, onBack)
+        Box(Modifier.weight(1f)) { content() }
     }
 }
 

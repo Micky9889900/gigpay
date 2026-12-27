@@ -42,6 +42,7 @@ object AdConfig {
     // Policy-friendly frequency caps
     const val INTERSTITIAL_COOLDOWN_MS: Long = 75 * 1000L                 // 75 seconds
     const val REWARDED_INTERSTITIAL_COOLDOWN_MS: Long = 5 * 60 * 1000L    // 5 minutes
-    const val APP_OPEN_COOLDOWN_MS: Long = 4 * 60 * 60 * 1000L            // 4 hours
+    const val APP_OPEN_COOLDOWN_MS: Long = 2 * 60 * 1000L                 // 2 minutes
+    const val FULLSCREEN_GAP_MS: Long = 30 * 1000L
     const val PDF_REWARD_UNLOCK_MS: Long = 24 * 60 * 60 * 1000L           // 24 hours
 }

@@ -16,7 +16,7 @@ object WeeklyShareCard {
         val bgPaint = Paint().apply {
             shader = LinearGradient(
                 0f, 0f, w.toFloat(), h.toFloat(),
-                intArrayOf(Color.parseColor("#080C12"), Color.parseColor("#0F1B2D"), Color.parseColor("#08141E")),
+                intArrayOf(Color.parseColor("#020403"), Color.parseColor("#0B2108"), Color.parseColor("#101506")),
                 null, Shader.TileMode.CLAMP
             )
         }
@@ -26,7 +26,7 @@ object WeeklyShareCard {
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = 6f
-            color = Color.parseColor("#00E5FF")
+            color = Color.parseColor("#39FF14")
         }
         c.drawRoundRect(RectF(36f, 36f, w - 36f, h - 36f), 42f, 42f, borderPaint)
 
@@ -35,7 +35,7 @@ object WeeklyShareCard {
         val cur = state.profile.currencyCode
 
         val brandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#00E5FF")
+            color = Color.parseColor("#39FF14")
             textSize = 42f
             isFakeBoldText = true
         }
@@ -44,7 +44,7 @@ object WeeklyShareCard {
             textSize = 34f
         }
         val heroPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#00E676")
+            color = Color.parseColor("#7CFC00")
             textSize = 132f
             isFakeBoldText = true
         }
@@ -58,7 +58,7 @@ object WeeklyShareCard {
         c.drawText("TRUE NET PROFIT (AFTER FUEL & WEAR)", 88f, 240f, labelPaint)
         c.drawText(Countries.formatMoney(summary.netProfit, cur), 88f, 385f, heroPaint)
 
-        val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#131D2E") }
+        val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#0D140D") }
         val cols = listOf(
             "NET / HOUR" to Countries.formatMoney(summary.netPerHour, cur),
             "TIPS EARNED" to Countries.formatMoney(summary.tips, cur),

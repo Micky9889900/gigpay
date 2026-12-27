@@ -27,7 +27,13 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun InsightsScreen(state: GigAppState) {
+fun InsightsScreen(
+    state: GigAppState,
+    heatmapOnly: Boolean = false,
+    insightsUnlocked: Boolean = false,
+    onUnlockInsights: () -> Unit = {},
+    onBonusInsights: () -> Unit = {}
+) {
     val colors = LocalGigColors.current
     val profile = state.profile
     val cur = profile.currencyCode
@@ -49,11 +55,27 @@ fun InsightsScreen(state: GigAppState) {
     ) {
         item {
             Column {
-                Text("PRO ANALYTICS", color = colors.cyan, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+                Text(stringResource(if (heatmapOnly) R.string.h_heatmap else R.string.h_stats), color = colors.cyan, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
                 Text(stringResource(R.string.insights_header), color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             }
         }
 
+        if (!heatmapOnly) {
+        item {
+            val week = remember(state) { com.frostcoregames.gigpay.domain.HomeDashboard.week(state) }
+            CockpitCard(accentColor = colors.cyan) {
+                Text(stringResource(R.string.h_this_week), color = colors.textPrimary, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.frostcoregames.gigpay.ui.components.StatTile(stringResource(R.string.h_net_profit), Countries.formatMoney(week.net, cur), colors.cyan, Modifier.weight(1f))
+                    com.frostcoregames.gigpay.ui.components.StatTile(stringResource(R.string.h_net_hour), Countries.formatMoney(week.netPerHour, cur), colors.amber, Modifier.weight(1f))
+                }
+            }
+        }
+        item {
+            Box(Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                ProfitSplitCard(platforms, Modifier.widthIn(max = 340.dp).fillMaxWidth())
+            }
+        }
         // Multi-App Net €/hr Leaderboard
         item {
             CockpitCard(accentColor = colors.cyan) {
@@ -112,6 +134,11 @@ fun InsightsScreen(state: GigAppState) {
                     }
                 }
             }
+        }
+
+
+        item { com.frostcoregames.gigpay.ads.GigNativeAdCard() }
+        item { ExtraInsightsCard(state, insightsUnlocked, onUnlockInsights, onBonusInsights) }
         }
 
         // Best Hours & Days Earnings Heatmap
@@ -178,7 +205,7 @@ fun InsightsScreen(state: GigAppState) {
                             } else 0f
                             val bg = when {
                                 intensity <= 0f -> colors.surfaceElevated
-                                intensity >= 0.80f -> colors.mint
+                                intensity >= 0.80f -> colors.amber
                                 intensity >= 0.50f -> colors.cyan.copy(alpha = 0.75f)
                                 else -> colors.cyan.copy(alpha = 0.30f)
                             }
@@ -204,6 +231,9 @@ fun InsightsScreen(state: GigAppState) {
                     }
                 }
             }
+        }
+        if (heatmapOnly) {
+            item { com.frostcoregames.gigpay.ads.GigNativeAdCard() }
         }
     }
 }
