@@ -11,25 +11,48 @@
 - **app-ads.txt URL:** https://micky9889900.github.io/gigpay/app-ads.txt
 - **Support Email:** [YOUR CONTACT EMAIL — required before Play Console submission]
 
-## Short Description (78/80 chars)
-True net profit, Worth-It? offer judge, zero-GPS miles & tax reserve for gig drivers.
+## Short Description (75/80 chars)
+Real profit per order, battery-free mileage and tax savings for gig drivers
 
-## Full Description (~2,250/4,000 chars)
-Stop guessing what you actually keep after fuel, car wear, and platform fees. **GigPay: Driver Profit & Miles** is the pro, 100% free profit cockpit built for independent rideshare and delivery drivers worldwide — whether you drive for **Uber, Uber Eats, Bolt, Bolt Food, Glovo, DoorDash, Wolt, Just Eat, Deliveroo, Lyft, Amazon Flex, iFood, 99, or Rappi**.
+## Full Description (plain text, no third-party brand names)
+Stop guessing what you really keep. GigPay shows your true profit after fuel, car wear, insurance and platform fees, so every shift is worth your time.
 
-Unlike subscription trackers that charge $70–$140/year, drain your battery with non-stop background GPS, or only support US IRS rules, GigPay Pro gives every driver pro-grade tools completely free and offline-first.
+Built for rideshare, food delivery and parcel drivers. Works alongside any driving or delivery app, in any city.
 
-### KILLER PRO FEATURES
-- **Worth It? Instant Offer Judge:** Before you tap accept, enter the payout, tip, distance, and minutes. Instantly see your **real net profit, net hourly rate, net per km/mi, and a clear ACCEPT / BORDERLINE / DECLINE verdict** against your personal hourly target.
-- **True Net Profit Engine:** Automatically deducts real fuel/charging costs (from your vehicle's L/100km or kWh/100km), tire & maintenance wear per km, daily insurance/fixed overhead, and platform commissions.
-- **Multi-App Net €/hr Leaderboard:** Compare all your apps side by side to see which platform actually pays the highest true net hourly rate and best tips.
-- **Best Hours & Days Earnings Heatmap:** Builds a personal 7-day × 6-timeblock heatmap from your own shifts so you know your highest-paying hours in *any* city worldwide.
-- **Zero-GPS Odometer Mileage Tracking:** Log start/end odometer or distance with **0% background GPS battery drain** — keep your phone cool while running Uber, DoorDash, and navigation simultaneously.
-- **Global Tax Set-Aside & Mileage Deductions:** Not US-only! Pre-configured tax reserve & mileage deduction rules for **Portugal, Spain, France, Germany, Italy, Netherlands, Poland, Romania, UK (HMRC), US (IRS), Canada (CRA), Brazil (MEI), Mexico (SAT), Australia (ATO), Morocco, and UAE**.
-- **Live Daily & Weekly Goal Ring + Badges:** Stay motivated with an animated profit goal ring, streak tracker, driver badges, weekly shareable profit cards, and smart end-of-shift reminders.
-- **Tax-Ready CSV & PDF Reports:** Export clean shift, mileage, and expense reports for your accountant anytime.
-- **8 Languages + Full Arabic RTL:** English, Português, Español, Français, Deutsch, Polski, Română, and العربية.
-- **100% Offline-First Privacy:** No bank logins, no gig-account password sharing, no risk of deactivation. Your data stays on your phone.
+★ WORTH IT? ORDER CHECKER
+Before you accept, enter the payout, tip, distance and minutes. GigPay instantly shows your real profit, net per hour, net per km and a clear ACCEPT, BORDERLINE or DECLINE verdict based on your own hourly target.
+
+★ TRUE NET PROFIT
+Your fuel or charging cost, tyre and maintenance wear, daily insurance and platform fees are taken out automatically. See what you actually earn, not just what the app pays.
+
+★ COMPARE YOUR APPS
+See which platform really pays you the best net per hour and the best tips, side by side.
+
+★ BEST HOURS HEATMAP
+GigPay learns from your own shifts and shows the days and hours that pay you the most.
+
+★ MILEAGE WITHOUT BATTERY DRAIN
+Log your odometer or distance in seconds. No background GPS, so your phone stays cool while you drive.
+
+★ TAX SET-ASIDE FOR 16 COUNTRIES
+Know how much to put aside for tax, with mileage deductions for Portugal, Spain, France, Germany, Italy, Netherlands, Poland, Romania, UK, USA, Canada, Brazil, Mexico, Australia, Morocco and UAE.
+
+★ STAY MOTIVATED
+Live daily goal ring, streaks, driver badges, a weekly profit card to share and end-of-shift reminders.
+
+★ MORE TOOLS
+• Car, motorbike, scooter, bike and van profiles
+• Quick voice logging
+• Home screen widget
+• CSV and PDF reports for your accountant
+• 8 languages: English, Português, Español, Français, Deutsch, Polski, Română, العربية
+
+★ PRIVATE AND OFFLINE
+No account, no bank login and no sharing your driver app passwords. Your data stays on your phone.
+
+All features are free. GigPay is supported by ads.
+
+Drive smarter. Keep more. Download GigPay today.
 
 ## Screenshot Order (9:16 — 1080×1920)
 1. `docs/store/screenshots-916/01-cockpit-home.png` — Live Profit Goal Ring & True Net Profit Cockpit
