@@ -5,7 +5,7 @@ import java.util.UUID
 enum class ThemePreference { DARK, LIGHT, SYSTEM }
 
 enum class GigPlatform(
-    val displayName: String,
+    private val originalDisplayName: String,
     val shortTag: String,
     val colorHex: Long,
     val defaultCommissionPct: Double
@@ -26,7 +26,13 @@ enum class GigPlatform(
     RAPPI("Rappi", "RPI", 0xFFFF441F, 0.0),
     OTHER("Other", "OTH", 0xFF94A3B8, 0.0);
 
+    val displayName: String get() = screenshotNames[this] ?: originalDisplayName
+
     companion object {
+        // Set only by screenshot tests; normal app usage always shows the original names.
+        internal var screenshotNames: Map<GigPlatform, String> = emptyMap()
+
+
         fun fromName(name: String): GigPlatform = entries.firstOrNull { it.name == name } ?: OTHER
     }
 }

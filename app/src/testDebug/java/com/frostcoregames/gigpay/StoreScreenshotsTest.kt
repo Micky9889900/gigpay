@@ -57,6 +57,34 @@ class StoreScreenshotsTest {
     private val fixedZone = ZoneId.of("UTC")
     private val fixedNow = ZonedDateTime.of(2026, 12, 26, 20, 0, 0, 0, fixedZone).toInstant().toEpochMilli()
 
+    @org.junit.Before
+    fun useNeutralPlatformNames() {
+        GigPlatform.screenshotNames = GigPlatform.entries.associateWith { p ->
+            when (p) {
+                GigPlatform.UBER_EATS -> "App A"
+                GigPlatform.GLOVO -> "App B"
+                GigPlatform.BOLT -> "App C"
+                GigPlatform.UBER -> "App D"
+                GigPlatform.BOLT_FOOD -> "App E"
+                GigPlatform.DOORDASH -> "App F"
+                GigPlatform.WOLT -> "App G"
+                GigPlatform.JUST_EAT -> "App H"
+                GigPlatform.DELIVEROO -> "App I"
+                GigPlatform.LYFT -> "App J"
+                GigPlatform.AMAZON_FLEX -> "App K"
+                GigPlatform.IFOOD -> "App L"
+                GigPlatform.NINETY_NINE -> "App M"
+                GigPlatform.RAPPI -> "App N"
+                GigPlatform.OTHER -> "Other"
+            }
+        }
+    }
+
+    @org.junit.After
+    fun restorePlatformNames() {
+        GigPlatform.screenshotNames = emptyMap()
+    }
+
     private fun sampleState(): GigAppState {
         val profile = DriverProfile(
             setupDone = true,
@@ -108,7 +136,7 @@ class StoreScreenshotsTest {
         )
 
         val expenses = listOf(
-            GigExpense(epochMillis = fixedNow - 3_600_000L, category = ExpenseCategory.FUEL, amount = 38.50, units = 22.9, note = "Galp 95"),
+            GigExpense(epochMillis = fixedNow - 3_600_000L, category = ExpenseCategory.FUEL, amount = 38.50, units = 22.9, note = "Fuel refill"),
             GigExpense(epochMillis = fixedNow - 86_400_000L, category = ExpenseCategory.PARKING_TOLLS, amount = 4.20, note = "City center")
         )
 
@@ -136,7 +164,7 @@ class StoreScreenshotsTest {
         val st = sampleState()
         composeRule.setContent {
             GigPayTheme {
-                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(0) {} } }) { pad ->
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { GigBottomNav(0) {} } }) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) {
                         CockpitScreen(st, {}, {}, {}, {}, {}, {}, nowMs = fixedNow, initialOffer = listOf("18.50", "12", "28"))
                     }
@@ -151,7 +179,7 @@ class StoreScreenshotsTest {
         val st = sampleState()
         composeRule.setContent {
             GigPayTheme {
-                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(0) {} } }) { pad ->
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { GigBottomNav(0) {} } }) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) {
                         OfferJudgeScreen(st.profile, "11.50", "3.00", "5.4", "24", GigPlatform.GLOVO, {}, {})
                     }
@@ -166,7 +194,7 @@ class StoreScreenshotsTest {
         val st = sampleState()
         composeRule.setContent {
             GigPayTheme {
-                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(0) {} } }) { pad ->
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { GigBottomNav(0) {} } }) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) {
                         OfferJudgeScreen(st.profile, "4.20", "0.00", "11.5", "34", GigPlatform.UBER_EATS, {}, {})
                     }
@@ -181,7 +209,7 @@ class StoreScreenshotsTest {
         val st = sampleState()
         composeRule.setContent {
             GigPayTheme {
-                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(2) {} } }) { pad ->
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { GigBottomNav(2) {} } }) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) {
                         InsightsScreen(st, heatmapOnly = true)
                     }
@@ -196,7 +224,7 @@ class StoreScreenshotsTest {
         val st = sampleState()
         composeRule.setContent {
             GigPayTheme {
-                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(3) {} } }) { pad ->
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { GigBottomNav(3) {} } }) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) {
                         ShiftsExpensesScreen(st, {}, {}, {}, {}, {}, {})
                     }
@@ -211,7 +239,7 @@ class StoreScreenshotsTest {
         val st = sampleState()
         composeRule.setContent {
             GigPayTheme {
-                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(3) {} } }) { pad ->
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { GigBottomNav(3) {} } }) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) {
                         SettingsScreen(st.profile, {}, {}, {})
                     }
@@ -249,7 +277,7 @@ class StoreScreenshotsTest {
         composeRule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 GigPayTheme {
-                    Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(0) {} } }) { pad ->
+                    Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { Column { GigBottomNav(0) {} } }) { pad ->
                         Box(Modifier.fillMaxSize().padding(pad)) {
                             CockpitScreen(st, {}, {}, {}, {}, {}, {}, nowMs = fixedNow, initialOffer = listOf("18.50", "12", "28"))
                         }
@@ -266,7 +294,7 @@ class StoreScreenshotsTest {
         composeRule.setContent {
             GigPayTheme {
                 Scaffold(containerColor = LocalGigColors.current.background, bottomBar = {
-                    Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(1) {} }
+                    Column { GigBottomNav(1) {} }
                 }) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) { InsightsScreen(st) }
                 }
@@ -312,7 +340,7 @@ class StoreScreenshotsTest {
         composeRule.setContent {
             GigPayTheme {
                 Scaffold(containerColor = LocalGigColors.current.background, bottomBar = {
-                    Column { com.frostcoregames.gigpay.ads.GigBannerAd(); GigBottomNav(0) {} }
+                    Column { GigBottomNav(0) {} }
                 }) { pad ->
                     Box(Modifier.fillMaxSize().padding(pad)) {
                         CockpitScreen(st, {}, {}, {}, {}, {}, {}, nowMs = fixedNow, initialOffer = listOf("18.50", "12", "28"))
@@ -323,6 +351,40 @@ class StoreScreenshotsTest {
         composeRule.waitForIdle()
         val roots = composeRule.onAllNodes(isRoot())
         roots[roots.fetchSemanticsNodes().size - 1].captureRoboImage("/tmp/gigpay-narrow.png", opts)
+    }
+
+
+    @Test
+    fun shot10_taxSetAside() {
+        val st = sampleState()
+        composeRule.setContent {
+            GigPayTheme {
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { GigBottomNav(3) {} }) { pad ->
+                    Column(Modifier.fillMaxSize().padding(pad)) {
+                        DetailHeader(androidx.compose.ui.res.stringResource(R.string.h_tax), {})
+                        ToolDetailScreen(HomeTool.TAX, st, {})
+                    }
+                }
+            }
+        }
+        capture("10-tax-set-aside.png")
+    }
+
+    @Test
+    fun shot11_bikeProfile() {
+        val base = sampleState()
+        val st = base.copy(profile = HomeDashboard.vehiclePreset(base.profile, VehicleType.EBIKE_BIKE))
+        composeRule.setContent {
+            GigPayTheme {
+                Scaffold(containerColor = LocalGigColors.current.background, bottomBar = { GigBottomNav(3) {} }) { pad ->
+                    Column(Modifier.fillMaxSize().padding(pad)) {
+                        DetailHeader(androidx.compose.ui.res.stringResource(R.string.h_bike_profile), {})
+                        ToolDetailScreen(HomeTool.BIKE, st, {})
+                    }
+                }
+            }
+        }
+        capture("11-bike-profile.png")
     }
 
 }

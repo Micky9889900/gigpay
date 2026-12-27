@@ -47,5 +47,5 @@ for idx, p in enumerate(pills):
     fd.text((px + 16, py + 8), p, fill=(241, 245, 249, 255), font=font_pill)
     px += w + 14
 
-fg_img.convert("RGB").save(os.path.join(STORE, "feature-graphic-1024x500.png"))
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "generate_premium_store.py"), run_name="__main__")
 print("Generated app icons + feature graphic cleanly.")
