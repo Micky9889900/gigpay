@@ -83,3 +83,8 @@ Ride smarter. Keep more. Download GigPay today.
   - All other categories → Leave unselected (0)
 - **Purposes (AdMob types):** Collected & Shared, not ephemeral, required; Advertising or marketing, Analytics, Fraud prevention/security/compliance.
 - **Purposes (Voice):** Collected & Shared, not ephemeral, optional (user chooses); App functionality.
+
+## ASO v2 (Dec 27) — preferred
+- App name (30/30): GigPay: Rider Earnings Tracker
+- Short description (78/80): Delivery earnings tracker for bike & scooter riders: real profit, km & tax log
+- Full description: see the version sent to the owner in chat on Dec 27 at 2:24 PM (rider earnings tracker, keyword-optimized, no brand names).
